@@ -443,15 +443,23 @@ The app ID is also passed to Terraform as `TF_VAR_github_app_id`. Every managed 
 
 ## CI/CD
 
-- [`terraform-pr-validation.yml`](./.github/workflows/terraform-pr-validation.yml):
-  - `terraform fmt -check`
-  - `terraform init`
-  - `terraform validate`
-  - `terraform plan`
-  - PR comment with results
-- [`terraform.yml`](./.github/workflows/terraform.yml):
+- [`terraform-pr-validation.yml`](./.github/workflows/terraform-pr-validation.yml) (every pull request to `main`):
+  - `terraform fmt -check`, `init`, `validate`, `plan` (configuration invariants are checked here)
+  - destroy guard in report-only mode
+  - PR comment with results and the destroy guard report
+  - newer pushes to the same PR cancel the previous run
+- [`terraform.yml`](./.github/workflows/terraform.yml) (push to `main` that changes Terraform inputs, or manual run):
   - `terraform init/validate/plan`
-  - `terraform apply` on `main`
+  - destroy guard (blocking), then `terraform apply` on `main`
+  - plan, apply and metrics are uploaded as artifacts
+- [`drift-check.yml`](./.github/workflows/drift-check.yml): drift detection plan
 - [`linter.yml`](./.github/workflows/linter.yml):
-  - Super-Linter run
+  - Super-Linter run (TFLint, YAML, GitHub Actions)
   - PR comment with result
+
+### Pipeline Safeguards
+
+- **Destroy guard.** [`terraform-destroy-guard.sh`](./.github/scripts/terraform-destroy-guard.sh) reads the plan and lists every resource that will be destroyed or replaced. Team and organization membership removals and the re-binding of per-repository resources after a repository rename are expected; anything else is risky. Risky actions fail the apply job before `terraform apply`. To apply an intentional destruction, run **Terraform Governance** manually (`workflow_dispatch`) from `main` with `allow_destroy: true`.
+- **Serialized applies.** All runs that use the shared state share the `terraform-state` concurrency group and are queued, never cancelled mid-apply.
+- **Path filters.** The apply workflow runs only when Terraform code, inputs, the lock file, the workflow or its scripts change; documentation-only merges do not touch GitHub.
+- **No persisted credentials.** `actions/checkout` runs with `persist-credentials: false`, so the job token is not left in the working copy used by Terraform.

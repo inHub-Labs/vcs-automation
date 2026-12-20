@@ -4,11 +4,28 @@ on:
   push:
     branches:
       - main
+    paths:
+      - '**/*.tf'
+      - '*.auto.tfvars'
+      - 'repositories.yaml'
+      - '.terraform.lock.hcl'
+      - '.github/workflows/terraform.yml'
+      - '.github/scripts/**'
+  workflow_dispatch:
+    inputs:
+      allow_destroy:
+        description: "Allow risky destroy/replace actions detected by the destroy guard"
+        type: boolean
+        default: false
+
+# One Terraform run against the shared state at a time; queued runs are not cancelled.
+concurrency:
+  group: terraform-state
+  cancel-in-progress: false
 
 permissions:
   contents: read
   id-token: write
-  issues: write
 
 jobs:
   terraform:
@@ -24,6 +41,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98 # v6.0.2
+        with:
+          persist-credentials: false
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
@@ -47,6 +66,11 @@ jobs:
         run: |
           set -o pipefail
           terraform plan -input=false -lock-timeout=15s -no-color -out=tfplan 2>&1 | tee artifacts/01_plan_initial.txt
+
+      - name: Destroy guard
+        env:
+          FAIL_ON_DESTROY: ${{ github.event_name != 'workflow_dispatch' || !inputs.allow_destroy }}
+        run: bash .github/scripts/terraform-destroy-guard.sh artifacts/01_plan_initial.txt artifacts/00_destroy_guard.md
 
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main'
