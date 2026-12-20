@@ -34,6 +34,7 @@ scale-lab:
     write:
       - NarMadat
       - Samvel27
+      - ghost-user
     review:
       - gnersisyann
   repositories:
@@ -79,7 +80,7 @@ scale-lab:
       topics: [scale-test]
       branch_strategy: gitflow
       visibility: public
-    - id: scale-08
+    - id: scale-07
       name: scale-08
       description: Scalability test repository 8 (gitflow)
       topics: [scale-test]
