@@ -38,7 +38,7 @@ scale-lab:
       - gnersisyann
   repositories:
     - id: scale-01
-      name: scale-01
+      name: scale-01-renamed
       description: Scalability test repository 1 (github_flow)
       topics: [scale-test]
       branch_strategy: github_flow
