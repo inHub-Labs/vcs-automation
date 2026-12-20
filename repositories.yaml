@@ -83,5 +83,5 @@ scale-lab:
       name: scale-08
       description: Scalability test repository 8 (gitflow)
       topics: [scale-test]
-      branch_strategy: gitflow
+      branch_strategy: github_flow
       visibility: public
