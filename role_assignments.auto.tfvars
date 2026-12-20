@@ -1,3 +1,3 @@
 role_assignment = {
-  pull = ["team-test"]
+  pull = ["inhub-labs-read"]
 }

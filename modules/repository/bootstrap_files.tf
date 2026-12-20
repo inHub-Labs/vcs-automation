@@ -4,9 +4,9 @@ resource "github_repository_file" "codeowners" {
   branch              = local.default_branch
   overwrite_on_create = true
 
-  content = format("* %s", join(" ", [
-    for owner in var.owners :
-    "@${trimprefix(trimspace(owner), "@")}"
+  content = format("* %s\n", join(" ", [
+    for team in var.owner_teams :
+    "@${var.github_organization}/${team}"
   ]))
 
   depends_on = [github_branch_default.this]

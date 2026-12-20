@@ -30,17 +30,23 @@ variable "topics" {
   }
 }
 
-variable "owners" {
-  type = list(string)
+variable "github_organization" {
+  description = "GitHub organization that owns the repository; used to build team references in CODEOWNERS."
+  type        = string
+}
+
+variable "owner_teams" {
+  description = "Team slugs written to CODEOWNERS as code owners of the whole repository."
+  type        = list(string)
 
   validation {
-    condition     = length(var.owners) > 0
-    error_message = "Repository must define at least one owner."
+    condition     = length(var.owner_teams) > 0
+    error_message = "Repository must define at least one owner team."
   }
 
   validation {
-    condition     = alltrue([for owner in var.owners : length(trimspace(owner)) > 0])
-    error_message = "Repository owners must not contain empty values."
+    condition     = alltrue([for team in var.owner_teams : can(regex("^[a-z0-9-]+$", team))])
+    error_message = "Owner teams must be team slugs: lowercase letters, numbers, and hyphens."
   }
 }
 

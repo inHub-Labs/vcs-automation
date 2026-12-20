@@ -5,13 +5,13 @@ module "repositories" {
   name                  = each.value.name
   description           = each.value.description
   topics                = each.value.topics
-  owners                = each.value.owners
+  github_organization   = var.github_organization
+  owner_teams           = each.value.owner_teams
   branch_strategy       = each.value.branch_strategy
   strategy_configurable = each.value.strategy_configurable
   visibility            = each.value.visibility
   archived              = each.value.archived
   team_access           = each.value.team_access
-  ignore_team_access    = each.value.ignore_team_access
   automation_app_id     = var.github_app_id
 
   depends_on = [module.teams]

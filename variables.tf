@@ -98,66 +98,6 @@ variable "role_assignment" {
   }
 }
 
-variable "teams" {
-  description = "GitHub teams to manage, including memberships."
-  type = list(object({
-    name        = string
-    description = optional(string)
-    privacy     = optional(string, "closed")
-    members = optional(list(object({
-      username = string
-      role     = optional(string, "member")
-    })), [])
-  }))
-  default = []
-
-  validation {
-    condition = alltrue([
-      for team in var.teams :
-      length(trimspace(team.name)) > 0
-    ])
-    error_message = "Team names must not be empty."
-  }
-
-  validation {
-    condition = alltrue([
-      for team in var.teams :
-      can(regex("^[a-z0-9-]+$", trimspace(team.name)))
-    ])
-    error_message = "Team names must use slug format directly: lowercase letters, numbers, and hyphens only."
-  }
-
-  validation {
-    condition = alltrue([
-      for team in var.teams :
-      contains(["closed", "secret"], lower(trimspace(try(team.privacy, "closed"))))
-    ])
-    error_message = "Team privacy must be either 'closed' or 'secret'."
-  }
-
-  validation {
-    condition = alltrue(flatten([
-      for team in var.teams : [
-        for member in try(team.members, []) :
-        length(trimspace(member.username)) > 0
-      ]
-    ]))
-    error_message = "Team member username must not be empty."
-  }
-
-  validation {
-    condition = alltrue(flatten([
-      for team in var.teams : [
-        for member in try(team.members, []) :
-        contains(["member", "maintainer"], lower(trimspace(try(member.role, "member"))))
-      ]
-    ]))
-    error_message = "Team member roles must be either 'member' or 'maintainer'."
-  }
-}
-
-
-
 variable "github_app_id" {
   description = "ID of the GitHub App used by Terraform. The app is the only bypass actor of managed rulesets, so it can maintain bootstrap files on protected branches."
   type        = number

@@ -57,27 +57,17 @@ jobs:
       - name: Collect metrics
         if: github.ref == 'refs/heads/main'
         run: |
+          terraform state list > artifacts/state_list.txt
+          count() { grep -c "$1" artifacts/state_list.txt || true; }
           {
-            echo "=== Terraform state resources ==="
-            terraform state list 2>/dev/null | tee artifacts/state_list.txt | wc -l | xargs echo "Total resources:"
-            echo ""
-            echo "=== Lines of code ==="
-            find . -name "*.tf" | xargs wc -l | tail -1
-            echo ""
-            echo "=== repositories.yaml lines ==="
-            wc -l repositories.yaml
-            echo ""
-            echo "=== tfvars lines ==="
-            wc -l *.auto.tfvars
-            echo ""
-            echo "=== Repos in repositories.yaml ==="
-            grep "^- name:" repositories.yaml | wc -l | xargs echo "Repos:"
-            echo ""
-            echo "=== Teams ==="
-            grep -c "name\s*=" teams.auto.tfvars | xargs echo "Teams:"
-            echo ""
-            echo "=== Org members ==="
-            grep -c "username" organization_members.auto.tfvars | xargs echo "Members:"
+            echo "Total resources: $(wc -l < artifacts/state_list.txt)"
+            echo "Repositories: $(count 'github_repository\.this$')"
+            echo "Rulesets: $(count 'github_repository_ruleset\.')"
+            echo "Teams: $(count 'github_team\.this$')"
+            echo "Team memberships: $(count 'github_team_membership\.')"
+            echo "Organization members: $(count 'github_membership\.this$')"
+            echo "Terraform code lines: $(find . -name '*.tf' -not -path './.terraform/*' -exec cat {} + | wc -l)"
+            echo "Declarative input lines: $(cat repositories.yaml ./*.auto.tfvars | wc -l)"
           } | tee artifacts/03_metrics.txt
 
       - name: Upload artifacts

@@ -1,25 +1,27 @@
-- id: sample-service-minimal
-  name: sample-service-minimal
-  description: Minimal profile that still satisfies mandatory protection baseline
-  topics:
-    - service
-  owners:
-    - NarMadat
-    - gnersisyann
-  branch_strategy: github_flow
-  visibility: public
-  team_access:
-    - team_slug: team-test
-      permission: admin
-- id: vcs-demo
-  name: vcs-demo
-  description: VSC demo repository
-  topics:
-    - service
-  owners:
-    - NarMadat
-  branch_strategy: gitflow
-  visibility: public
-  team_access:
-    - team_slug: team-test
-      permission: admin
+# Each top-level key is a project. A project declares its members by
+# permission group and the repositories it owns. Terraform generates the
+# <project>-read, <project>-write and <project>-review teams from it.
+inhub-labs:
+  members:
+    read: []
+    write:
+      - NarMadat
+      - levonkarapetyann
+      - Samvel27
+    review:
+      - gnersisyann
+  repositories:
+    - id: sample-service-minimal
+      name: sample-service-minimal
+      description: Minimal profile that still satisfies mandatory protection baseline
+      topics:
+        - service
+      branch_strategy: github_flow
+      visibility: public
+    - id: vcs-demo
+      name: vcs-demo
+      description: VSC demo repository
+      topics:
+        - service
+      branch_strategy: gitflow
+      visibility: public
