@@ -58,21 +58,21 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          terraform init -input=false -no-color | tee init.txt
+          terraform init -input=false -no-color 2>&1 | tee init.txt
 
       - name: Terraform Validate
         id: validate
         shell: bash
         run: |
           set -o pipefail
-          terraform validate -no-color | tee validate.txt
+          terraform validate -no-color 2>&1 | tee validate.txt
 
       - name: Terraform Plan
         id: plan
         shell: bash
         run: |
           set -o pipefail
-          terraform plan -input=false -lock-timeout=15s -no-color | tee plan.txt
+          terraform plan -input=false -lock-timeout=15s -no-color 2>&1 | tee plan.txt
 
       - name: Destroy guard (report only)
         id: guard
@@ -107,6 +107,7 @@ jobs:
             const planRaw = readFile('plan.txt');
             const plan = planRaw.length > 60000 ? `${planRaw.slice(0, 60000)}\n\n...output truncated...` : planRaw;
             const guard = readFile('guard.md');
+            const validateOutput = process.env.VALIDATE_OUTCOME === 'failure' ? readFile('validate.txt') : '';
             const fmtRaw = readFile('fmt.txt');
             const fmt = fmtRaw.length > 30000 ? `${fmtRaw.slice(0, 30000)}\n\n...output truncated...` : fmtRaw;
 
@@ -118,7 +119,9 @@ jobs:
 
             ${guard}
 
-            <details><summary>Show Terraform Plan</summary>
+            ${validateOutput ? `<details open><summary>Terraform Validate errors</summary>\n\n\`\`\`text\n${validateOutput}\n\`\`\`\n\n</details>` : ''}
+
+            <details${process.env.PLAN_OUTCOME === 'failure' ? ' open' : ''}><summary>Show Terraform Plan</summary>
 
             \`\`\`terraform
             ${plan || 'No plan output generated.'}

@@ -446,7 +446,7 @@ The app ID is also passed to Terraform as `TF_VAR_github_app_id`. Every managed 
 - [`terraform-pr-validation.yml`](./.github/workflows/terraform-pr-validation.yml) (every pull request to `main`):
   - `terraform fmt -check`, `init`, `validate`, `plan` (configuration invariants are checked here)
   - destroy guard in report-only mode
-  - PR comment with results and the destroy guard report
+  - PR comment with results and the destroy guard report; Terraform errors (for example, violated configuration invariants or `prevent_destroy`) are included and expanded
   - newer pushes to the same PR cancel the previous run
 - [`terraform.yml`](./.github/workflows/terraform.yml) (push to `main` that changes Terraform inputs, or manual run):
   - `terraform init/validate/plan`
