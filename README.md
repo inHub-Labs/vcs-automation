@@ -221,6 +221,7 @@ Behavior:
 - unknown requested role key causes Terraform precondition error;
 - assignments are created via `github_organization_role_team`;
 - direct user role assignments are not supported by the input model.
+- while `module.org_roles` is disabled, the resolved assignments are exposed as the `planned_organization_role_assignments` output, so the input is still validated and visible in `terraform plan`.
 
 ### 4) `organization_settings.auto.tfvars` (module currently disabled)
 
