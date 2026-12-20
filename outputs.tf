@@ -29,6 +29,11 @@ output "members" {
   }
 }
 
+output "planned_organization_role_assignments" {
+  description = "Organization role assignments declared in role_assignments.auto.tfvars. They are applied only when module.org_roles is enabled (requires a paid GitHub plan)."
+  value       = local.org_role_team_assignments
+}
+
 # output "organization_role_assignments" {
 #   description = "Managed organization role assignments."
 #   value       = module.org_roles.assignments
