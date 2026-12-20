@@ -11,6 +11,7 @@ module "repositories" {
   visibility            = each.value.visibility
   team_access           = each.value.team_access
   ignore_team_access    = each.value.ignore_team_access
+  automation_app_id     = var.github_app_id
 
   depends_on = [module.teams]
 }

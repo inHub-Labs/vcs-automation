@@ -329,3 +329,9 @@ variable "allow_update_branch" {
   default = false
 }
 
+
+variable "automation_app_id" {
+  description = "GitHub App ID allowed to bypass repository rulesets. Null disables the bypass."
+  type        = number
+  default     = null
+}
