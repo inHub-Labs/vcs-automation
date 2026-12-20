@@ -19,8 +19,13 @@ locals {
     []
   )
 
+  # Repositories are keyed by the immutable `id`, so changing `name` renames the
+  # GitHub repository in place instead of destroying and recreating it.
   repositories = {
-    for repo in local.repository_configs : repo.name => merge(repo, {
+    for repo in local.repository_configs : trimspace(try(repo.id, repo.name)) => merge(repo, {
+      id                    = trimspace(try(repo.id, repo.name))
+      name                  = trimspace(repo.name)
+      archived              = try(repo.archived, try(repo.archive, false))
       branch_strategy       = length(trimspace(try(repo.branch_strategy, ""))) > 0 ? lower(replace(replace(trimspace(try(repo.branch_strategy, "")), "-", "_"), " ", "_")) : null
       visibility            = try(length(trimspace(repo.visibility)) > 0 ? lower(trimspace(repo.visibility)) : "private", "private")
       strategy_configurable = try(repo.strategy_configurable, {})

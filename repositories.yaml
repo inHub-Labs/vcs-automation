@@ -1,4 +1,5 @@
-- name: sample-service-minimal
+- id: sample-service-minimal
+  name: sample-service-minimal
   description: Minimal profile that still satisfies mandatory protection baseline
   topics:
     - service
@@ -10,7 +11,8 @@
   team_access:
     - team_slug: team-test
       permission: admin
-- name: vcs-demo
+- id: vcs-demo
+  name: vcs-demo
   description: VSC demo repository
   topics:
     - service
