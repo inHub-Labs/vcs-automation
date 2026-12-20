@@ -14,7 +14,7 @@ module "repositories" {
   team_access           = each.value.team_access
   automation_app_id     = var.github_app_id
 
-  depends_on = [module.teams]
+  depends_on = [module.teams, terraform_data.validate_configuration]
 }
 
 module "members" {
@@ -23,6 +23,8 @@ module "members" {
 
   username = each.value.username
   role     = each.value.role
+
+  depends_on = [terraform_data.validate_configuration]
 }
 
 module "teams" {
@@ -34,7 +36,7 @@ module "teams" {
   privacy     = each.value.privacy
   members     = each.value.members
 
-  depends_on = [module.members]
+  depends_on = [module.members, terraform_data.validate_configuration]
 }
 
 # module "org_settings" {
