@@ -25,3 +25,63 @@ inhub-labs:
         - service
       branch_strategy: gitflow
       visibility: public
+
+# Scalability experiment: eight test repositories that cover every branch strategy.
+scale-lab:
+  members:
+    read:
+      - levonkarapetyann
+    write:
+      - NarMadat
+      - Samvel27
+    review:
+      - gnersisyann
+  repositories:
+    - id: scale-01
+      name: scale-01
+      description: Scalability test repository 1 (github_flow)
+      topics: [scale-test]
+      branch_strategy: github_flow
+      visibility: public
+    - id: scale-02
+      name: scale-02
+      description: Scalability test repository 2 (github_flow)
+      topics: [scale-test]
+      branch_strategy: github_flow
+      visibility: public
+    - id: scale-03
+      name: scale-03
+      description: Scalability test repository 3 (github_flow)
+      topics: [scale-test]
+      branch_strategy: github_flow
+      visibility: public
+    - id: scale-04
+      name: scale-04
+      description: Scalability test repository 4 (simplified_gitflow)
+      topics: [scale-test]
+      branch_strategy: simplified_gitflow
+      visibility: public
+    - id: scale-05
+      name: scale-05
+      description: Scalability test repository 5 (simplified_gitflow)
+      topics: [scale-test]
+      branch_strategy: simplified_gitflow
+      visibility: public
+    - id: scale-06
+      name: scale-06
+      description: Scalability test repository 6 (simplified_gitflow)
+      topics: [scale-test]
+      branch_strategy: simplified_gitflow
+      visibility: public
+    - id: scale-07
+      name: scale-07
+      description: Scalability test repository 7 (gitflow)
+      topics: [scale-test]
+      branch_strategy: gitflow
+      visibility: public
+    - id: scale-08
+      name: scale-08
+      description: Scalability test repository 8 (gitflow)
+      topics: [scale-test]
+      branch_strategy: gitflow
+      visibility: public
