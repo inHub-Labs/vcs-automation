@@ -64,7 +64,7 @@ Project `members` groups:
 - organization admins are always added with the `maintainer` role, matching GitHub behaviour
 
 Repository fields:
-- `id` (`string`, immutable Terraform identity of the repository; defaults to `name` when omitted)
+- `id` (`string`, required, slug, unique; immutable Terraform identity of the repository)
 - `name` (`string`, required, non-empty; the actual GitHub repository name, may change)
 - `description` (`string`, required, non-empty)
 - `topics` (`list(string)`, optional)
@@ -92,6 +92,24 @@ For every project Terraform always generates three teams, even when a group is e
 Each repository of the project receives access for all three teams. Access is granted only through these teams; direct user collaborators are not supported.
 
 `CODEOWNERS` of each repository is generated as `* @<organization>/<project>-review`. Every branch strategy preset requires Code Owner review on protected branches, so the review team must approve changes. The review team gets `push` access because GitHub accepts only teams with write access as code owners.
+
+### Configuration Invariants
+
+Besides the repository invariants enforced on GitHub (protected branches, CODEOWNERS, topics), the declaration itself is checked during `terraform plan` by preconditions in [`validation.tf`](./validation.tf). A violation stops the plan before any change reaches GitHub, and the pull request check fails with a message that names the offending entries.
+
+| ID | Invariant |
+|---|---|
+| CI1 | Project keys in `repositories.yaml` are slugs (`^[a-z0-9-]+$`). |
+| CI2 | Project member groups are only `read`, `write`, `review`. |
+| CI3 | Every repository declares an explicit `id`. |
+| CI4 | Repository `id` values are slugs. |
+| CI5 | Repository `id` values are unique. |
+| CI6 | Repository names are unique (case-insensitive, like GitHub). |
+| CI7 | Each username is declared once in `organization_members.auto.tfvars` (case-insensitive). |
+| CI8 | Every project team member is a declared organization member. |
+| CI9 | Every CODEOWNERS team is a managed, visible (`closed`) team with `push`, `maintain` or `admin` access to the repository. |
+
+All modules depend on `terraform_data.validate_configuration`, so nothing is applied while an invariant is violated. Field-level checks (allowed values, non-empty strings, `strategy_configurable` keys) remain as variable validations and module preconditions.
 
 ### Repository Lifecycle
 
@@ -409,6 +427,7 @@ organization_settings = {
 
 - [`locals.tf`](./locals.tf): input loading and normalization.
 - [`main.tf`](./main.tf): module orchestration.
+- [`validation.tf`](./validation.tf): configuration invariants checked before apply.
 - [`modules/repository`](./modules/repository): repositories, branches, rulesets, collaborators, bootstrap files.
 - [`modules/organization/team`](./modules/organization/team): generated project teams and memberships.
 - [`modules/organization/membership`](./modules/organization/membership): org memberships.

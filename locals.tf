@@ -24,12 +24,15 @@ locals {
 
   # Organization members (organization_members.auto.tfvars)
 
-  members = {
+  # Grouping (`...`) tolerates duplicate keys, so the configuration invariants
+  # below can report them with a clear message instead of a generic error.
+  members_grouped = {
     for m in var.organization_members : trimspace(m.username) => {
       username = trimspace(m.username)
       role     = lower(trimspace(try(m.role, "member")))
-    }
+    }...
   }
+  members = { for username, entries in local.members_grouped : username => entries[0] }
 
   # GitHub always gives organization owners the maintainer role in teams;
   # declaring it explicitly avoids a permanent diff.
@@ -83,7 +86,7 @@ locals {
 
   # Repositories are keyed by the immutable `id`, so changing `name` renames the
   # GitHub repository in place instead of destroying and recreating it.
-  repositories = {
+  repositories_grouped = {
     for entry in local.repository_entries : trimspace(try(entry.definition.id, entry.definition.name)) => {
       id                    = trimspace(try(entry.definition.id, entry.definition.name))
       name                  = trimspace(entry.definition.name)
@@ -108,8 +111,9 @@ locals {
         ],
         [entry.project_slug, "terraform-managed"]
       ))
-    }
+    }...
   }
+  repositories = { for id, entries in local.repositories_grouped : id => entries[0] }
 
   role_assignments_by_alias = {
     for role_alias, teams in var.role_assignment :
