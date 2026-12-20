@@ -452,7 +452,9 @@ The app ID is also passed to Terraform as `TF_VAR_github_app_id`. Every managed 
   - `terraform init/validate/plan`
   - destroy guard (blocking), then `terraform apply` on `main`
   - plan, apply and metrics are uploaded as artifacts
-- [`drift-check.yml`](./.github/workflows/drift-check.yml): drift detection plan
+- [`drift-check.yml`](./.github/workflows/drift-check.yml) (daily at 06:00 UTC and on demand):
+  - `terraform plan -detailed-exitcode` against the live organization
+  - opens or updates an issue labelled `drift` when GitHub differs from the configuration, and closes it once the drift is gone
 - [`linter.yml`](./.github/workflows/linter.yml):
   - Super-Linter run (TFLint, YAML, GitHub Actions)
   - PR comment with result
@@ -463,3 +465,13 @@ The app ID is also passed to Terraform as `TF_VAR_github_app_id`. Every managed 
 - **Serialized applies.** All runs that use the shared state share the `terraform-state` concurrency group and are queued, never cancelled mid-apply.
 - **Path filters.** The apply workflow runs only when Terraform code, inputs, the lock file, the workflow or its scripts change; documentation-only merges do not touch GitHub.
 - **No persisted credentials.** `actions/checkout` runs with `persist-credentials: false`, so the job token is not left in the working copy used by Terraform.
+
+### Drift Detection
+
+Manual changes in the GitHub UI (for example, weakening a ruleset) make the live state differ from the configuration. The drift check runs every day and on demand:
+
+- exit code `0`: no drift; an open `drift` issue, if any, is closed with a comment;
+- exit code `2`: drift; the `Configuration drift detected` issue is opened (or commented) with the list of affected resources and the full plan;
+- exit code `1`: the plan failed; the job fails.
+
+To resolve drift, either re-run **Terraform Governance** to restore the declared state, or change the configuration through a pull request. GitHub pauses scheduled workflows in repositories without activity for 60 days; any commit re-enables them.
