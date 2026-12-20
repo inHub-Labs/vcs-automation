@@ -472,6 +472,12 @@ organization_settings = {
 - [`modules/organization/org_settings`](./modules/organization/org_settings): org settings (implemented, disabled in root).
 - [`modules/organization/rulesets`](./modules/organization/rulesets): org-wide rulesets (implemented, disabled in root).
 
+## Automation Identity
+
+Terraform authenticates to GitHub as a GitHub App (`TF_GITHUB_APP_ID`, `TF_GITHUB_APP_INSTALLATION_ID`, `TF_GITHUB_APP_PRIVATE_KEY` repository secrets).
+
+The app ID is also passed to Terraform as `TF_VAR_github_app_id`. Every managed repository ruleset lists this app as its only bypass actor (`actor_type = "Integration"`, `bypass_mode = "always"`), so Terraform can keep bootstrap files such as `CODEOWNERS` up to date on protected branches. People never bypass rulesets: every human change still goes through a pull request. If `github_app_id` is not set, no bypass is configured.
+
 ## CI/CD
 
 - [`terraform-pr-validation.yml`](./.github/workflows/terraform-pr-validation.yml):

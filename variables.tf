@@ -157,3 +157,9 @@ variable "teams" {
 }
 
 
+
+variable "github_app_id" {
+  description = "ID of the GitHub App used by Terraform. The app is the only bypass actor of managed rulesets, so it can maintain bootstrap files on protected branches."
+  type        = number
+  default     = null
+}

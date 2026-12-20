@@ -1,3 +1,8 @@
+locals {
+  # Only the automation identity may bypass rulesets; people always go through pull requests.
+  ruleset_bypass_app_ids = var.automation_app_id == null ? [] : [var.automation_app_id]
+}
+
 resource "github_repository_ruleset" "this" {
   for_each = local.effective_branch_rules
 
@@ -5,6 +10,15 @@ resource "github_repository_ruleset" "this" {
   repository  = github_repository.this.name
   target      = "branch"
   enforcement = "active"
+
+  dynamic "bypass_actors" {
+    for_each = local.ruleset_bypass_app_ids
+    content {
+      actor_id    = bypass_actors.value
+      actor_type  = "Integration"
+      bypass_mode = "always"
+    }
+  }
 
   conditions {
     ref_name {
@@ -57,6 +71,15 @@ resource "github_repository_ruleset" "branch_name_strategy_guard" {
   repository  = github_repository.this.name
   target      = "branch"
   enforcement = "active"
+
+  dynamic "bypass_actors" {
+    for_each = local.ruleset_bypass_app_ids
+    content {
+      actor_id    = bypass_actors.value
+      actor_type  = "Integration"
+      bypass_mode = "always"
+    }
+  }
 
   conditions {
     ref_name {
