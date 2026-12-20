@@ -11,76 +11,104 @@ locals {
   }
 
   repository_config_file = "repositories.yaml"
-  repository_config_raw  = try(yamldecode(file("${path.module}/${local.repository_config_file}")), [])
+  projects_raw           = yamldecode(file("${path.module}/${local.repository_config_file}"))
 
-  repository_configs = try(
-    tolist(local.repository_config_raw.repositories),
-    tolist(local.repository_config_raw),
-    []
-  )
+  # Project permission groups and the repository permission each generated team receives.
+  # The review team is the CODEOWNERS team, so it needs write access to be a valid code owner.
+  project_permission_levels = ["read", "write", "review"]
+  repository_permission_by_level = {
+    read   = "pull"
+    write  = "push"
+    review = "push"
+  }
+
+  # Organization members (organization_members.auto.tfvars)
+
+  members = {
+    for m in var.organization_members : trimspace(m.username) => {
+      username = trimspace(m.username)
+      role     = lower(trimspace(try(m.role, "member")))
+    }
+  }
+
+  # GitHub always gives organization owners the maintainer role in teams;
+  # declaring it explicitly avoids a permanent diff.
+  organization_admin_usernames = toset([
+    for member in local.members : lower(member.username)
+    if member.role == "admin"
+  ])
+
+  # Projects (repositories.yaml)
+
+  projects = [
+    for project_key, project in local.projects_raw : {
+      slug         = lower(trimspace(project_key))
+      members      = try(project.members, {})
+      repositories = try(project.repositories, [])
+    }
+  ]
+
+  # Every project always gets the full set of read/write/review teams,
+  # even when a group is empty, so the teams are stable owners.
+  teams = {
+    for team in flatten([
+      for project in local.projects : [
+        for level in local.project_permission_levels : {
+          name        = "${project.slug}-${level}"
+          description = "Auto-generated ${level} team for project ${project.slug}."
+          privacy     = "closed"
+          members = [
+            for raw_member in try(project.members[level], []) : {
+              username = trimspace(try(raw_member.username, tostring(raw_member)))
+              role = contains(
+                local.organization_admin_usernames,
+                lower(trimspace(try(raw_member.username, tostring(raw_member))))
+              ) ? "maintainer" : lower(trimspace(try(raw_member.role, "member")))
+            }
+            if length(trimspace(try(raw_member.username, tostring(raw_member), ""))) > 0
+          ]
+        }
+      ]
+    ]) : team.name => team
+  }
+
+  repository_entries = flatten([
+    for project in local.projects : [
+      for repo in project.repositories : {
+        project_slug = project.slug
+        definition   = repo
+      }
+    ]
+  ])
 
   # Repositories are keyed by the immutable `id`, so changing `name` renames the
   # GitHub repository in place instead of destroying and recreating it.
   repositories = {
-    for repo in local.repository_configs : trimspace(try(repo.id, repo.name)) => merge(repo, {
-      id                    = trimspace(try(repo.id, repo.name))
-      name                  = trimspace(repo.name)
-      archived              = try(repo.archived, try(repo.archive, false))
-      branch_strategy       = length(trimspace(try(repo.branch_strategy, ""))) > 0 ? lower(replace(replace(trimspace(try(repo.branch_strategy, "")), "-", "_"), " ", "_")) : null
-      visibility            = try(length(trimspace(repo.visibility)) > 0 ? lower(trimspace(repo.visibility)) : "private", "private")
-      strategy_configurable = try(repo.strategy_configurable, {})
-      team_access = can(repo.team_access) ? [
-        for access in try(repo.team_access, []) : {
-          team_slug  = lower(trimspace(access.team_slug))
-          permission = lower(trimspace(try(access.permission, "admin")))
+    for entry in local.repository_entries : trimspace(try(entry.definition.id, entry.definition.name)) => {
+      id                    = trimspace(try(entry.definition.id, entry.definition.name))
+      name                  = trimspace(entry.definition.name)
+      project_slug          = entry.project_slug
+      description           = trimspace(try(entry.definition.description, ""))
+      archived              = try(entry.definition.archived, try(entry.definition.archive, false))
+      branch_strategy       = length(trimspace(try(entry.definition.branch_strategy, ""))) > 0 ? lower(replace(replace(trimspace(entry.definition.branch_strategy), "-", "_"), " ", "_")) : null
+      visibility            = length(trimspace(try(entry.definition.visibility, ""))) > 0 ? lower(trimspace(entry.definition.visibility)) : "private"
+      strategy_configurable = try(entry.definition.strategy_configurable, {})
+      owner_teams           = ["${entry.project_slug}-review"]
+      team_access = [
+        for level in local.project_permission_levels : {
+          team_slug  = "${entry.project_slug}-${level}"
+          permission = local.repository_permission_by_level[level]
         }
-        if length(trimspace(try(access.team_slug, ""))) > 0
-      ] : []
-      ignore_team_access = [
-        for access in try(repo.ignore_team_access, []) : {
-          team_slug = lower(trimspace(access.team_slug))
-        }
-        if length(trimspace(try(access.team_slug, ""))) > 0
       ]
-
       topics = distinct(concat(
         [
-          for topic in try(repo.topics, []) :
+          for topic in try(entry.definition.topics, []) :
           lower(trimspace(topic))
           if length(trimspace(topic)) > 0
         ],
-        ["terraform-managed"]
+        [entry.project_slug, "terraform-managed"]
       ))
-    })
-  }
-
-  team_defaults = {
-    description = ""
-    privacy     = "closed"
-    members     = []
-  }
-
-  normalized_teams = [
-    for team in var.teams : merge(local.team_defaults, team, {
-      slug = lower(trimspace(team.name))
-      members = [
-        for member in try(team.members, []) : {
-          username = trimspace(member.username)
-          role     = lower(trimspace(try(member.role, "member")))
-        }
-        if length(trimspace(try(member.username, ""))) > 0
-      ]
-    })
-  ]
-  teams = { for team in local.normalized_teams : team.name => team }
-
-  members = {
-    for m in var.organization_members : trimspace(m.username) => merge({
-      role = "member"
-      }, m, {
-      username = trimspace(m.username)
-      role     = lower(trimspace(try(m.role, "member")))
-    })
+    }
   }
 
   role_assignments_by_alias = {

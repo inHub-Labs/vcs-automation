@@ -23,7 +23,7 @@ locals {
             block_force_pushes                   = true
             restrict_deletions                   = true
             require_linear_history               = false
-            require_code_owner_review            = false
+            require_code_owner_review            = true
             require_approval_of_most_recent_push = false
             allowed_merge_methods                = ["squash"]
           }
@@ -52,7 +52,7 @@ locals {
             block_force_pushes                   = true
             restrict_deletions                   = true
             require_linear_history               = false
-            require_code_owner_review            = false
+            require_code_owner_review            = true
             require_approval_of_most_recent_push = false
             allowed_merge_methods                = ["squash"]
           }
@@ -69,7 +69,7 @@ locals {
             block_force_pushes                   = true
             restrict_deletions                   = false
             require_linear_history               = false
-            require_code_owner_review            = false
+            require_code_owner_review            = true
             require_approval_of_most_recent_push = false
             allowed_merge_methods                = ["merge", "squash"]
           }
@@ -99,7 +99,7 @@ locals {
             block_force_pushes                   = true
             restrict_deletions                   = true
             require_linear_history               = false
-            require_code_owner_review            = false
+            require_code_owner_review            = true
             require_approval_of_most_recent_push = false
             allowed_merge_methods                = ["merge", "squash"]
           }
@@ -116,7 +116,7 @@ locals {
             block_force_pushes                   = true
             restrict_deletions                   = false
             require_linear_history               = false
-            require_code_owner_review            = false
+            require_code_owner_review            = true
             require_approval_of_most_recent_push = false
             allowed_merge_methods                = ["merge", "squash"]
           }
@@ -133,7 +133,7 @@ locals {
             block_force_pushes                   = true
             restrict_deletions                   = false
             require_linear_history               = false
-            require_code_owner_review            = false
+            require_code_owner_review            = true
             require_approval_of_most_recent_push = false
             allowed_merge_methods                = ["merge"]
           }
