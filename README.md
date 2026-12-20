@@ -46,14 +46,17 @@ Supported formats:
 Minimal valid repository object:
 
 ```yaml
-- name: sample-repo
+- id: sample-repo
+  name: sample-repo
   description: Sample description
   topics: [service]
   owners: [Samvel27]
 ```
 
 Fields:
-- `name` (`string`, required, non-empty)
+- `id` (`string`, immutable Terraform identity of the repository; defaults to `name` when omitted)
+- `name` (`string`, required, non-empty; the actual GitHub repository name, may change)
+- `archived` (`bool`, optional, default: `false`; `archive` is accepted as an alias)
 - `description` (`string`, required, non-empty)
 - `topics` (`list(string)`, required, at least one value)
 - `owners` (`list(string)`, required, at least one value)
@@ -80,6 +83,13 @@ Normalization and defaults:
 `ignore_team_access[]`:
 - `team_slug` (`string`, required)
 - duplicate `team_slug` is not allowed.
+
+### Repository Lifecycle
+
+- **Identity.** Repositories are keyed by `id`, not by `name`. Keep `id` unchanged for the whole life of the repository.
+- **Rename.** Change only `name`. Terraform renames the GitHub repository in place; history, issues and pull requests are preserved. Dependent per-repository resources (collaborators, bootstrap files, default branch) may be re-created for the new name.
+- **Retire.** Set `archived: true` and keep the entry in `repositories.yaml`. The repository becomes read-only but is not deleted.
+- **Deletion protection.** `github_repository` has `prevent_destroy = true`. Removing a repository entry or changing its `id` makes `terraform plan` fail instead of deleting the repository. To recover, restore the entry with the same `id` and `name`, then archive it if needed.
 
 ### Branch Strategy Presets
 

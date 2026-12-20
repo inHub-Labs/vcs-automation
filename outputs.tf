@@ -1,8 +1,9 @@
 output "repositories" {
   value = {
-    for repo_name, repo_module in module.repositories : repo_name => {
+    for repo_id, repo_module in module.repositories : repo_id => {
       name     = repo_module.name
       html_url = repo_module.html_url
+      repo_id  = repo_module.repo_id
     }
   }
 }

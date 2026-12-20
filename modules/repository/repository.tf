@@ -27,6 +27,9 @@ resource "github_repository" "this" {
   allow_update_branch         = var.allow_update_branch
 
   lifecycle {
+    # Repositories are retired by archiving (`archived: true`), never deleted.
+    prevent_destroy = true
+
     precondition {
       condition     = !local.has_branch_strategy || length(local.invalid_configurable_keys) == 0
       error_message = "strategy_configurable keys must match protected branches for the selected strategy. Invalid keys: ${join(", ", local.invalid_configurable_keys)}"
